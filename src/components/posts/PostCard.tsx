@@ -22,7 +22,7 @@ export default function PostCard({ post }: Props) {
         {post.isFeatured && (
           <span style={{
             position: 'absolute', top: 8, left: 8, zIndex: 2,
-            background: '#00aff0', color: '#fff',
+            background: '#8B5CF6', color: '#fff',
             fontSize: 10, fontWeight: 700, padding: '3px 9px',
             borderRadius: 25, letterSpacing: .5,
           }}>
@@ -53,7 +53,7 @@ export default function PostCard({ post }: Props) {
           <span style={{
             display: 'inline-block',
             fontSize: 11, fontWeight: 700,
-            background: '#e6f7fe', color: '#00aff0',
+            background: '#f4f0ff', color: '#8B5CF6',
             padding: '2px 10px', borderRadius: 25,
             marginBottom: 6,
           }}>

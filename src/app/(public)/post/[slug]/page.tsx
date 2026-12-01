@@ -40,16 +40,22 @@ export default async function PostPage({ params }: Props) {
 
   if (!post) notFound();
 
-  const related = await prisma.post.findMany({
-    where: {
-      status: 'PUBLISHED',
-      categoryId: post.categoryId,
-      NOT: { id: post.id },
-    },
+  // Try same category first, fall back to site-wide if not enough
+  let related = await prisma.post.findMany({
+    where: { status: 'PUBLISHED', categoryId: post.categoryId, NOT: { id: post.id } },
     orderBy: { views: 'desc' },
-    take: 6,
+    take: 8,
     include: { category: { select: { name: true, slug: true } } },
   });
+
+  if (related.length < 4) {
+    related = await prisma.post.findMany({
+      where: { status: 'PUBLISHED', NOT: { id: post.id } },
+      orderBy: { views: 'desc' },
+      take: 8,
+      include: { category: { select: { name: true, slug: true } } },
+    });
+  }
 
   return <PostPageClient post={JSON.parse(JSON.stringify(post))} related={JSON.parse(JSON.stringify(related))} />;
 }
