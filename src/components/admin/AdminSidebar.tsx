@@ -9,6 +9,7 @@ const navItems = [
   { label: 'All Posts', href: '/admin/posts' },
   { label: 'Add New Post', href: '/admin/posts/new' },
   { label: 'Bulk Upload', href: '/admin/posts/bulk' },
+  { label: 'LuluStream Import', href: '/admin/posts/lulu-import' },
   { label: 'Categories', href: '/admin/categories' },
   { label: 'Forums', href: '/admin/forums' },
   { label: 'Reports', href: '/admin/reports' },
