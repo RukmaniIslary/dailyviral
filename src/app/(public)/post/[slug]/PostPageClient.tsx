@@ -93,7 +93,7 @@ function getEmbedUrl(url: string): string | null {
   }
 }
 
-function ShareButtons({ title, url }: { title: string; url: string }) {
+function ShareButtons({ url }: { url: string }) {
   const [copied, setCopied] = useState(false);
 
   function copyLink() {
@@ -103,52 +103,11 @@ function ShareButtons({ title, url }: { title: string; url: string }) {
     });
   }
 
-  const waUrl = `https://wa.me/?text=${encodeURIComponent(title + ' ' + url)}`;
-  const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}`;
-  const twUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`;
-
-  const btnBase: React.CSSProperties = {
-    display: 'flex', alignItems: 'center', gap: 7,
-    padding: '9px 16px', borderRadius: 10, border: 'none',
-    fontSize: 13, fontWeight: 700, cursor: 'pointer',
-    textDecoration: 'none', flexShrink: 0,
-  };
-
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 20 }}>
-      <span style={{ fontSize: 13, fontWeight: 700, color: '#888', alignSelf: 'center', marginRight: 4 }}>Share:</span>
-
-      {/* WhatsApp */}
-      <a href={waUrl} target="_blank" rel="noopener noreferrer"
-        style={{ ...btnBase, background: '#25D366', color: '#fff' }}>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
-          <path d="M12 0C5.373 0 0 5.373 0 12c0 2.123.554 4.112 1.523 5.84L.057 23.428a.5.5 0 0 0 .515.572l5.783-1.517A11.95 11.95 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.853 0-3.593-.5-5.093-1.373l-.364-.216-3.779.991 1.01-3.681-.237-.38A9.96 9.96 0 0 1 2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/>
-        </svg>
-        WhatsApp
-      </a>
-
-      {/* Telegram */}
-      <a href={tgUrl} target="_blank" rel="noopener noreferrer"
-        style={{ ...btnBase, background: '#0088cc', color: '#fff' }}>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 8.221l-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12L7.17 13.617l-2.96-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.978.942z"/>
-        </svg>
-        Telegram
-      </a>
-
-      {/* Twitter/X */}
-      <a href={twUrl} target="_blank" rel="noopener noreferrer"
-        style={{ ...btnBase, background: '#000', color: '#fff' }}>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.747l7.73-8.835L1.254 2.25H8.08l4.253 5.622 5.911-5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
-        </svg>
-        X
-      </a>
-
-      {/* Copy link */}
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 20 }}>
+      <span style={{ fontSize: 13, fontWeight: 700, color: '#888' }}>Share:</span>
       <button onClick={copyLink}
-        style={{ ...btnBase, background: copied ? '#10b981' : '#f3f4f6', color: copied ? '#fff' : '#555', border: '1.5px solid #e0e0e0' }}>
+        style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '9px 16px', borderRadius: 10, fontSize: 13, fontWeight: 700, cursor: 'pointer', background: copied ? '#10b981' : '#f3f4f6', color: copied ? '#fff' : '#555', border: '1.5px solid #e0e0e0' }}>
         {copied ? (
           <>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>
@@ -377,7 +336,7 @@ export default function PostPageClient({ post, related }: { post: Post; related:
               )}
 
               {/* Share buttons */}
-              {pageUrl && <ShareButtons title={post.title} url={pageUrl} />}
+              {pageUrl && <ShareButtons url={pageUrl} />}
 
               {/* Bottom action bar */}
               <div style={{ display: 'flex', gap: 10, paddingTop: 20, marginTop: 20, borderTop: '1px solid #f0f0f0', flexWrap: 'wrap' }}>
