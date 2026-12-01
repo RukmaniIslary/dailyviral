@@ -4,7 +4,7 @@ import { prisma } from '@/lib/db/prisma';
 import PostGrid from '@/components/posts/PostGrid';
 
 const PAGE_SIZE = 24;
-export const metadata: Metadata = { title: 'Latest Posts – Daily Viral MMS' };
+export const metadata: Metadata = { title: 'Latest Posts – MMSVault' };
 
 interface Props { searchParams: Promise<{ page?: string; featured?: string }>; }
 

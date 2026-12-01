@@ -31,11 +31,19 @@ export default function AdminSidebar() {
       {/* Logo */}
       <div style={{ padding: '22px 20px 18px', borderBottom: '1px solid #f0f0f0' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ background: 'linear-gradient(135deg,#00aff0,#0090cc)', borderRadius: 8, width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <span style={{ color: '#fff', fontWeight: 900, fontSize: 11 }}>DV</span>
+          <div style={{ background: 'linear-gradient(135deg,#8B5CF6,#6D28D9)', borderRadius: 8, width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <svg width="18" height="18" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="7" y="17" width="18" height="12" rx="3" fill="white" opacity="0.95"/>
+              <path d="M10 17 V13 A6 6 0 0 1 22 13 V17" stroke="white" strokeWidth="2.5" strokeLinecap="round" fill="none" opacity="0.95"/>
+              <circle cx="16" cy="22" r="2.2" fill="#6D28D9"/>
+              <rect x="14.9" y="22" width="2.2" height="3.5" rx="0.9" fill="#6D28D9"/>
+            </svg>
           </div>
           <div style={{ lineHeight: 1.2 }}>
-            <div style={{ fontWeight: 800, fontSize: 14, color: '#111' }}>Daily Viral MMS</div>
+            <div style={{ fontWeight: 900, fontSize: 14 }}>
+              <span style={{ background: 'linear-gradient(90deg,#EC4899,#8B5CF6)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>MMS</span>
+              <span style={{ color: '#111' }}>Vault</span>
+            </div>
             <div style={{ fontSize: 10, color: '#999', letterSpacing: 1, textTransform: 'uppercase' }}>Admin Panel</div>
           </div>
         </div>
@@ -80,10 +88,18 @@ export default function AdminSidebar() {
       {/* Mobile bar */}
       <div style={{ position: 'fixed', top: 0, left: 0, right: 0, height: 56, background: '#fff', zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 16px', borderBottom: '1.5px solid #e8e8e8' }} className="admin-mob">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <div style={{ background: 'linear-gradient(135deg,#00aff0,#0090cc)', borderRadius: 6, width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <span style={{ color: '#fff', fontWeight: 900, fontSize: 10 }}>DV</span>
+          <div style={{ background: 'linear-gradient(135deg,#8B5CF6,#6D28D9)', borderRadius: 6, width: 28, height: 28, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <svg width="16" height="16" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="7" y="17" width="18" height="12" rx="3" fill="white" opacity="0.95"/>
+              <path d="M10 17 V13 A6 6 0 0 1 22 13 V17" stroke="white" strokeWidth="2.5" strokeLinecap="round" fill="none" opacity="0.95"/>
+              <circle cx="16" cy="22" r="2.2" fill="#6D28D9"/>
+              <rect x="14.9" y="22" width="2.2" height="3.5" rx="0.9" fill="#6D28D9"/>
+            </svg>
           </div>
-          <span style={{ fontWeight: 800, fontSize: 14, color: '#111' }}>Admin</span>
+          <span style={{ fontWeight: 900, fontSize: 14 }}>
+            <span style={{ background: 'linear-gradient(90deg,#EC4899,#8B5CF6)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>MMS</span>
+            <span style={{ color: '#111' }}>Vault</span>
+          </span>
         </div>
         <button onClick={() => setMobileOpen(!mobileOpen)} style={{ background: 'none', border: 'none', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 4 }}>
           {[0,1,2].map(i => <span key={i} style={{ display: 'block', width: 20, height: 2, background: '#333', borderRadius: 2 }} />)}

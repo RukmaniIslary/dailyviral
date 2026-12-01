@@ -12,7 +12,7 @@ interface Props {
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { q } = await searchParams;
-  return { title: q ? `Search: "${q}" – Daily Viral MMS` : 'Search – Daily Viral MMS' };
+  return { title: q ? `Search: "${q}" – MMSVault` : 'Search – MMSVault' };
 }
 
 export default async function SearchPage({ searchParams }: Props) {
