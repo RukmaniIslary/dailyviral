@@ -98,8 +98,8 @@ export async function POST(req: NextRequest) {
       // Validate it's a lulu URL
       const u = new URL(url);
       const host = u.hostname.replace('www.', '');
-      if (!host.includes('luluvdo') && !host.includes('lulustream')) {
-        throw new Error('Only luluvdo.com / lulustream.com URLs are supported');
+      if (!host.includes('luluvdo') && !host.includes('lulustream') && !host.includes('lplaygo')) {
+        throw new Error('Only luluvdo.com / lulustream.com / lplaygo.com URLs are supported');
       }
 
       const embedUrl = toEmbedUrl(url);

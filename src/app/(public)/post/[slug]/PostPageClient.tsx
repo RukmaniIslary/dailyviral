@@ -40,8 +40,8 @@ function getEmbedUrl(url: string): string | null {
     const u = new URL(url);
     const host = u.hostname.replace('www.', '');
 
-    // LuluStream: luluvdo.com/e/xxxx or lulustream.com/e/xxxx
-    if (host === 'luluvdo.com' || host === 'lulustream.com') {
+    // LuluStream: luluvdo.com/e/xxxx or lulustream.com/e/xxxx or lplaygo.com/e/xxxx
+    if (host === 'luluvdo.com' || host === 'lulustream.com' || host === 'lplaygo.com') {
       // already an embed link
       if (u.pathname.startsWith('/e/')) return url;
       // convert watch link to embed

@@ -30,7 +30,7 @@ export default function LuluImportClient({ categories }: { categories: Category[
   const validUrls = urls.filter(u => {
     try {
       const h = new URL(u).hostname.replace('www.', '');
-      return h.includes('luluvdo') || h.includes('lulustream');
+      return h.includes('luluvdo') || h.includes('lulustream') || h.includes('lplaygo');
     } catch { return false; }
   });
 
@@ -123,7 +123,7 @@ export default function LuluImportClient({ categories }: { categories: Category[
         <div>
           <div style={{ fontSize: 14, fontWeight: 700, color: '#6D28D9', marginBottom: 4 }}>Auto-import from LuluStream</div>
           <div style={{ fontSize: 13, color: '#666', lineHeight: 1.6 }}>
-            Paste one or more <strong>luluvdo.com</strong> or <strong>lulustream.com</strong> URLs — one per line.
+            Paste one or more <strong>luluvdo.com</strong>, <strong>lulustream.com</strong>, or <strong>lplaygo.com</strong> URLs — one per line.
             The title and thumbnail will be fetched automatically and posts will be created instantly.
           </div>
         </div>
