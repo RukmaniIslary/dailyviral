@@ -11,15 +11,39 @@ export default function Icon() {
           width: 32,
           height: 32,
           borderRadius: 8,
-          background: 'linear-gradient(135deg, #00aff0 0%, #0090cc 100%)',
+          background: 'linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
         }}
       >
-        <span style={{ color: '#fff', fontSize: 13, fontWeight: 900, letterSpacing: -0.5 }}>
-          DV
-        </span>
+        {/* Lock shackle */}
+        <div style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: 0,
+        }}>
+          <div style={{
+            width: 10,
+            height: 7,
+            borderRadius: '5px 5px 0 0',
+            border: '2px solid white',
+            borderBottom: 'none',
+            marginBottom: -1,
+          }} />
+          <div style={{
+            width: 14,
+            height: 10,
+            borderRadius: 3,
+            background: 'white',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}>
+            <div style={{ width: 3, height: 5, background: '#6D28D9', borderRadius: 1 }} />
+          </div>
+        </div>
       </div>
     ),
     { ...size }

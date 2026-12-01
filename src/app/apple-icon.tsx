@@ -11,20 +11,54 @@ export default function AppleIcon() {
           width: 180,
           height: 180,
           borderRadius: 40,
-          background: 'linear-gradient(135deg, #00aff0 0%, #0090cc 100%)',
+          background: 'linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%)',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: 2,
+          gap: 0,
         }}
       >
-        <span style={{ color: '#fff', fontSize: 60, fontWeight: 900, letterSpacing: -2, lineHeight: 1 }}>
-          DV
-        </span>
-        <span style={{ color: 'rgba(255,255,255,0.75)', fontSize: 22, fontWeight: 700, letterSpacing: 4 }}>
-          MMS
-        </span>
+        {/* Lock shackle */}
+        <div style={{
+          width: 52,
+          height: 34,
+          borderRadius: '26px 26px 0 0',
+          border: '10px solid white',
+          borderBottom: 'none',
+          marginBottom: -2,
+          opacity: 0.95,
+        }} />
+        {/* Lock body */}
+        <div style={{
+          width: 80,
+          height: 56,
+          borderRadius: 14,
+          background: 'white',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          opacity: 0.95,
+        }}>
+          <div style={{
+            width: 16,
+            height: 26,
+            background: '#6D28D9',
+            borderRadius: 6,
+          }} />
+        </div>
+        {/* Text */}
+        <div style={{
+          marginTop: 14,
+          display: 'flex',
+          gap: 0,
+          fontSize: 28,
+          fontWeight: 900,
+          letterSpacing: -1,
+        }}>
+          <span style={{ color: '#EC4899' }}>MMS</span>
+          <span style={{ color: 'white' }}>Vault</span>
+        </div>
       </div>
     ),
     { ...size }
