@@ -78,9 +78,7 @@ export default function NotFound() {
               { label: 'Forums', href: '/forums' },
               { label: 'Search', href: '/search' },
             ].map(l => (
-              <Link key={l.href} href={l.href} style={{ fontSize: 13, color: '#6b7280', textDecoration: 'none', fontWeight: 600 }}
-                onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.color = '#a78bfa'; }}
-                onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.color = '#6b7280'; }}>
+              <Link key={l.href} href={l.href} style={{ fontSize: 13, color: '#6b7280', textDecoration: 'none', fontWeight: 600 }}>
                 {l.label}
               </Link>
             ))}
