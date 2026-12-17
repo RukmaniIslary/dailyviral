@@ -52,13 +52,29 @@ function isStreamtapeHost(url: string): boolean {
   } catch { return false; }
 }
 
-// Streamtape thumbnail URL pattern
-function getThumbnailUrl(fileId: string): string {
-  return `https://thumb.tapecontent.net/thumb/${fileId}/image.jpg`;
+// Streamtape thumbnail — fetch from embed page og:image
+async function fetchSTThumbnail(fileId: string): Promise<string> {
+  try {
+    const res = await fetch(`https://streamtape.com/e/${fileId}`, {
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36' },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return '';
+    const html = await res.text();
+    const match =
+      html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i) ||
+      html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
+    return match?.[1]?.trim() || '';
+  } catch {
+    return '';
+  }
 }
 
-// Fetch file info from Streamtape API
+// Fetch file info from Streamtape API + thumbnail from embed page
 async function fetchSTFileInfo(fileId: string): Promise<{ title: string; thumbnail: string; url: string }> {
+  const url = `https://streamtape.com/v/${fileId}`;
+
+  // Fetch title from API
   const res = await fetch(
     `${ST_API}/file/info?file=${fileId}&login=${ST_LOGIN}&key=${ST_KEY}`,
     { signal: AbortSignal.timeout(10000) }
@@ -67,17 +83,20 @@ async function fetchSTFileInfo(fileId: string): Promise<{ title: string; thumbna
   const data = await res.json();
   if (data.status !== 200) throw new Error(data.msg || 'API error');
 
-  // result is an object keyed by file id
   const info = data.result?.[fileId] || Object.values(data.result || {})[0] as { name?: string; status?: number };
   if (!info) throw new Error('File not found');
   if ((info as { status?: number }).status === 404) throw new Error('File not found or deleted');
 
-  const title = ((info as { name?: string }).name || 'Untitled Video')
-    .replace(/\.[^.]+$/, '') // strip extension
-    .trim();
+  const rawName = (info as { name?: string }).name || '';
+  // Strip file extension and convert hyphens/underscores to spaces for display
+  const title = rawName
+    .replace(/\.[^.]+$/, '')
+    .replace(/[-_]+/g, ' ')
+    .trim() || 'Untitled Video';
 
-  const thumbnail = getThumbnailUrl(fileId);
-  const url = `https://streamtape.com/v/${fileId}`;
+  // Fetch thumbnail from embed page
+  const thumbnail = await fetchSTThumbnail(fileId);
+  if (!thumbnail) throw new Error('Could not fetch thumbnail from Streamtape embed page');
 
   return { title, thumbnail, url };
 }
@@ -115,14 +134,16 @@ export async function POST(req: NextRequest) {
     if (!files.length) return NextResponse.json({ error: 'No files found in your Streamtape account' }, { status: 404 });
 
     for (const f of files) {
-      // linkid is the short file ID used in embed/watch URLs
       const fileId = f.linkid || f.id || '';
       if (!fileId || !/^[a-zA-Z0-9]+$/.test(fileId)) {
         results.push({ url: f.name || 'unknown', success: false, error: `Invalid file ID: "${fileId}"` });
         continue;
       }
-      const title = (f.name || 'Untitled Video').replace(/\.[^.]+$/, '').trim();
-      const thumbnail = getThumbnailUrl(fileId);
+      const title = (f.name || 'Untitled Video')
+        .replace(/\.[^.]+$/, '')
+        .replace(/[-_]+/g, ' ')
+        .trim();
+      const thumbnail = await fetchSTThumbnail(fileId);
       const url = `https://streamtape.com/v/${fileId}`;
 
       try {
