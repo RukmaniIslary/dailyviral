@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db/prisma';
 import { getSessionFromRequest } from '@/lib/auth/session';
+import { generateShortId } from '@/lib/utils/shortId';
 
 function generateSlug(title: string) {
   return title.toLowerCase().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').trim().substring(0, 100);
@@ -41,6 +42,7 @@ export async function POST(req: NextRequest) {
         data: {
           title: p.title.trim(),
           slug,
+          shortId: generateShortId(),
           description: p.description?.trim() || null,
           thumbnailUrl: p.thumbnailUrl.trim(),
           externalUrl: p.externalUrl.trim(),

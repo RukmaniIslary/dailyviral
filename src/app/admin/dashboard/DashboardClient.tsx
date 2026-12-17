@@ -85,7 +85,7 @@ export default function DashboardClient({ email, stats, recentPosts, mostViewed 
                   {i + 1}
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <Link href={`/post/${post.slug}`} target="_blank" style={{ fontSize: 13, fontWeight: 600, color: '#111', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{post.title}</Link>
+                  <Link href={`/p/${post.shortId}`} target="_blank" style={{ fontSize: 13, fontWeight: 600, color: '#111', display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{post.title}</Link>
                   <span style={{ fontSize: 11, color: '#999' }}>{post.category.name}</span>
                 </div>
                 <span style={{ fontSize: 12, fontWeight: 700, color: '#00aff0', flexShrink: 0 }}>{post.views.toLocaleString()} views</span>

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db/prisma';
 import { postSchema } from '@/lib/validation/schemas';
 import { getSessionFromRequest } from '@/lib/auth/session';
+import { generateShortId } from '@/lib/utils/shortId';
 import { validateImageUrl, validateExternalUrl } from '@/lib/security/urlValidator';
 
 const PAGE_SIZE = 20;
@@ -99,6 +100,7 @@ export async function POST(req: NextRequest) {
     data: {
       title: data.title,
       slug: data.slug,
+      shortId: generateShortId(),
       description: data.description || null,
       thumbnailUrl: data.thumbnailUrl,
       externalUrl: data.externalUrl,

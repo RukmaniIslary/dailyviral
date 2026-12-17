@@ -138,7 +138,7 @@ export default function PostsTableClient({ initialPosts, total, page, pageSize, 
                           style={{ padding: '5px 12px', borderRadius: 6, border: '1.5px solid #e0e0e0', fontSize: 12, fontWeight: 600, color: '#555', background: '#fff' }}>
                           Edit
                         </Link>
-                        <Link href={`/post/${post.slug}`} target="_blank"
+                        <Link href={`/p/${post.shortId}`} target="_blank"
                           style={{ padding: '5px 12px', borderRadius: 6, border: '1.5px solid #e0e0e0', fontSize: 12, fontWeight: 600, color: '#00aff0', background: '#fff' }}>
                           View
                         </Link>

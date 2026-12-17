@@ -42,7 +42,7 @@ model Tag {
 
 model Post {
   id          String     @id @default(cuid())
-  shortId     String     @unique @default(cuid())
+  shortId     String     @unique
   title       String
   slug        String     @unique
   description String?
