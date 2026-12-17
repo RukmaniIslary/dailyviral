@@ -21,12 +21,27 @@ async function uniqueSlug(base: string) {
 
 function extractFileId(raw: string): string {
   try {
-    const parts = new URL(raw).pathname.split('/').filter(Boolean);
-    // /v/FILEID or /e/FILEID or /FILEID
-    const id = parts[parts.length - 1] || '';
-    return id;
+    const u = new URL(raw);
+    const parts = u.pathname.split('/').filter(Boolean);
+    // Format: /v/SHORTID  or /e/SHORTID
+    // The short ID is alphanumeric, typically 15-20 chars, no hyphens
+    // Skip the verb segment (v, e, d) and take the actual ID
+    if (parts.length >= 2 && (parts[0] === 'v' || parts[0] === 'e' || parts[0] === 'd')) {
+      const id = parts[1];
+      // Short IDs are alphanumeric only — if it has hyphens it's a title slug, not an ID
+      if (/^[a-zA-Z0-9]+$/.test(id)) return id;
+    }
+    // Single segment
+    if (parts.length === 1 && /^[a-zA-Z0-9]+$/.test(parts[0])) return parts[0];
+    // Last resort: find any alphanumeric-only segment that looks like an ID (10+ chars)
+    for (const part of parts.reverse()) {
+      if (/^[a-zA-Z0-9]{10,}$/.test(part)) return part;
+    }
+    return '';
   } catch {
-    return raw.trim();
+    // Maybe it's just the ID directly
+    if (/^[a-zA-Z0-9]{10,}$/.test(raw.trim())) return raw.trim();
+    return '';
   }
 }
 
@@ -85,19 +100,27 @@ export async function POST(req: NextRequest) {
 
   // ── MODE 1: Import All from account ──
   if (body.importAll) {
-    // Streamtape: list files in root folder
     const res = await fetch(`${ST_API}/file/listfolder?login=${ST_LOGIN}&key=${ST_KEY}`, {
       signal: AbortSignal.timeout(15000),
     });
     if (!res.ok) return NextResponse.json({ error: `Streamtape API error: HTTP ${res.status}` }, { status: 500 });
     const data = await res.json();
+
+    // Debug mode — return raw API response to diagnose field names
+    if (body.debug) return NextResponse.json({ raw: data });
+
     if (data.status !== 200) return NextResponse.json({ error: data.msg || 'Could not list files' }, { status: 500 });
 
-    const files: Array<{ linkid: string; name: string }> = data.result?.files || [];
+    const files: Array<{ linkid: string; name: string; id?: string }> = data.result?.files || [];
     if (!files.length) return NextResponse.json({ error: 'No files found in your Streamtape account' }, { status: 404 });
 
     for (const f of files) {
-      const fileId = f.linkid;
+      // linkid is the short file ID used in embed/watch URLs
+      const fileId = f.linkid || f.id || '';
+      if (!fileId || !/^[a-zA-Z0-9]+$/.test(fileId)) {
+        results.push({ url: f.name || 'unknown', success: false, error: `Invalid file ID: "${fileId}"` });
+        continue;
+      }
       const title = (f.name || 'Untitled Video').replace(/\.[^.]+$/, '').trim();
       const thumbnail = getThumbnailUrl(fileId);
       const url = `https://streamtape.com/v/${fileId}`;
