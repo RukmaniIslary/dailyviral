@@ -1,0 +1,186 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { prisma } from '@/lib/db/prisma';
+import { getSessionFromRequest } from '@/lib/auth/session';
+
+const ST_LOGIN = process.env.STREAMTAPE_LOGIN || '';
+const ST_KEY   = process.env.STREAMTAPE_KEY   || '';
+const ST_API   = 'https://api.streamtape.com';
+
+function generateSlug(title: string) {
+  return (
+    title.toLowerCase().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').trim().substring(0, 100) || 'post'
+  );
+}
+
+async function uniqueSlug(base: string) {
+  let slug = base;
+  let i = 1;
+  while (await prisma.post.findUnique({ where: { slug } })) slug = `${base}-${i++}`;
+  return slug;
+}
+
+function extractFileId(raw: string): string {
+  try {
+    const parts = new URL(raw).pathname.split('/').filter(Boolean);
+    // /v/FILEID or /e/FILEID or /FILEID
+    const id = parts[parts.length - 1] || '';
+    return id;
+  } catch {
+    return raw.trim();
+  }
+}
+
+function isStreamtapeHost(url: string): boolean {
+  try {
+    const h = new URL(url).hostname.replace('www.', '');
+    return h.includes('streamtape');
+  } catch { return false; }
+}
+
+// Streamtape thumbnail URL pattern
+function getThumbnailUrl(fileId: string): string {
+  return `https://thumb.tapecontent.net/thumb/${fileId}/image.jpg`;
+}
+
+// Fetch file info from Streamtape API
+async function fetchSTFileInfo(fileId: string): Promise<{ title: string; thumbnail: string; url: string }> {
+  const res = await fetch(
+    `${ST_API}/file/info?file=${fileId}&login=${ST_LOGIN}&key=${ST_KEY}`,
+    { signal: AbortSignal.timeout(10000) }
+  );
+  if (!res.ok) throw new Error(`API HTTP ${res.status}`);
+  const data = await res.json();
+  if (data.status !== 200) throw new Error(data.msg || 'API error');
+
+  // result is an object keyed by file id
+  const info = data.result?.[fileId] || Object.values(data.result || {})[0] as { name?: string; status?: number };
+  if (!info) throw new Error('File not found');
+  if ((info as { status?: number }).status === 404) throw new Error('File not found or deleted');
+
+  const title = ((info as { name?: string }).name || 'Untitled Video')
+    .replace(/\.[^.]+$/, '') // strip extension
+    .trim();
+
+  const thumbnail = getThumbnailUrl(fileId);
+  const url = `https://streamtape.com/v/${fileId}`;
+
+  return { title, thumbnail, url };
+}
+
+// ── POST ──
+export async function POST(req: NextRequest) {
+  const session = await getSessionFromRequest(req);
+  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+  if (!ST_LOGIN || !ST_KEY) {
+    return NextResponse.json({ error: 'STREAMTAPE_LOGIN and STREAMTAPE_KEY not configured in Vercel environment variables.' }, { status: 500 });
+  }
+
+  const body = await req.json();
+  const { categoryId, status } = body;
+  if (!categoryId) return NextResponse.json({ error: 'Category is required' }, { status: 400 });
+
+  type Result = { url: string; success: boolean; title?: string; error?: string };
+  const results: Result[] = [];
+
+  // ── MODE 1: Import All from account ──
+  if (body.importAll) {
+    // Streamtape: list files in root folder
+    const res = await fetch(`${ST_API}/file/listfolder?login=${ST_LOGIN}&key=${ST_KEY}`, {
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!res.ok) return NextResponse.json({ error: `Streamtape API error: HTTP ${res.status}` }, { status: 500 });
+    const data = await res.json();
+    if (data.status !== 200) return NextResponse.json({ error: data.msg || 'Could not list files' }, { status: 500 });
+
+    const files: Array<{ linkid: string; name: string }> = data.result?.files || [];
+    if (!files.length) return NextResponse.json({ error: 'No files found in your Streamtape account' }, { status: 404 });
+
+    for (const f of files) {
+      const fileId = f.linkid;
+      const title = (f.name || 'Untitled Video').replace(/\.[^.]+$/, '').trim();
+      const thumbnail = getThumbnailUrl(fileId);
+      const url = `https://streamtape.com/v/${fileId}`;
+
+      try {
+        const existing = await prisma.post.findFirst({ where: { externalUrl: url } });
+        if (existing) { results.push({ url, success: false, title, error: 'Already imported' }); continue; }
+        const slug = await uniqueSlug(generateSlug(title));
+        await prisma.post.create({
+          data: { title, slug, thumbnailUrl: thumbnail, externalUrl: url, categoryId, isFeatured: false, status: status || 'PUBLISHED', publishedAt: (status || 'PUBLISHED') === 'PUBLISHED' ? new Date() : null, description: null },
+        });
+        results.push({ url, success: true, title });
+      } catch (err: unknown) {
+        results.push({ url, success: false, title, error: err instanceof Error ? err.message : 'Unknown error' });
+      }
+    }
+  } else {
+    // ── MODE 2: URL list ──
+    const urls: string[] = body.urls || [];
+    if (!urls.length) return NextResponse.json({ error: 'No URLs provided' }, { status: 400 });
+    if (urls.length > 100) return NextResponse.json({ error: 'Max 100 URLs at once' }, { status: 400 });
+
+    const fileIds = urls
+      .filter(u => isStreamtapeHost(u.trim()))
+      .map(u => extractFileId(u.trim()))
+      .filter(Boolean);
+
+    if (!fileIds.length) return NextResponse.json({ error: 'No valid streamtape.com URLs found' }, { status: 400 });
+
+    for (const fileId of fileIds) {
+      try {
+        const { title, thumbnail, url } = await fetchSTFileInfo(fileId);
+        const existing = await prisma.post.findFirst({ where: { externalUrl: url } });
+        if (existing) { results.push({ url, success: false, title, error: 'Already imported' }); continue; }
+        const slug = await uniqueSlug(generateSlug(title));
+        await prisma.post.create({
+          data: { title, slug, thumbnailUrl: thumbnail, externalUrl: url, categoryId, isFeatured: false, status: status || 'PUBLISHED', publishedAt: (status || 'PUBLISHED') === 'PUBLISHED' ? new Date() : null, description: null },
+        });
+        results.push({ url, success: true, title });
+      } catch (err: unknown) {
+        results.push({ url: `streamtape.com/v/${fileId}`, success: false, error: err instanceof Error ? err.message : 'Unknown error' });
+      }
+    }
+  }
+
+  const succeeded = results.filter(r => r.success).length;
+  if (succeeded > 0) {
+    await prisma.adminActivityLog.create({
+      data: { adminId: session.adminId, action: 'BULK_CREATE_POSTS', details: `Streamtape import: ${succeeded}/${results.length} posts created` },
+    });
+  }
+  return NextResponse.json({ results, succeeded, failed: results.length - succeeded, total: results.length });
+}
+
+// ── GET: check API key status ──
+export async function GET(req: NextRequest) {
+  const session = await getSessionFromRequest(req);
+  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+  if (!ST_LOGIN || !ST_KEY) {
+    return NextResponse.json({ configured: false, error: 'STREAMTAPE_LOGIN and STREAMTAPE_KEY not set' });
+  }
+
+  try {
+    const res = await fetch(`${ST_API}/account/info?login=${ST_LOGIN}&key=${ST_KEY}`, {
+      signal: AbortSignal.timeout(8000),
+    });
+    const data = await res.json();
+    if (data.status !== 200) return NextResponse.json({ configured: true, valid: false, error: data.msg });
+
+    // Get file count
+    const listRes = await fetch(`${ST_API}/file/listfolder?login=${ST_LOGIN}&key=${ST_KEY}`, {
+      signal: AbortSignal.timeout(8000),
+    });
+    const listData = await listRes.json();
+    const filesTotal = listData.result?.files?.length || 0;
+
+    return NextResponse.json({
+      configured: true, valid: true,
+      email: data.result?.email,
+      filesTotal,
+    });
+  } catch {
+    return NextResponse.json({ configured: true, valid: false, error: 'Could not reach Streamtape API' });
+  }
+}
