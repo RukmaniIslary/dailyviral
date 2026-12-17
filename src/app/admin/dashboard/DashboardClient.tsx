@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { formatDate } from '@/lib/utils/date';
 
-interface Post { id: string; title: string; slug: string; status: string; views: number; thumbnailUrl: string; createdAt: string; category: { name: string }; }
+interface Post { id: string; title: string; slug: string; shortId: string; status: string; views: number; thumbnailUrl: string; createdAt: string; category: { name: string }; }
 
 interface Props {
   email: string;

@@ -18,7 +18,7 @@ export default async function AdminAnalyticsPage() {
     prisma.postView.count({ where: { createdAt: { gte: sevenDaysAgo } } }),
     prisma.externalLinkClick.count({ where: { createdAt: { gte: sevenDaysAgo } } }),
     prisma.postView.count({ where: { createdAt: { gte: thirtyDaysAgo } } }),
-    prisma.post.findMany({ where: { status: 'PUBLISHED' }, orderBy: { views: 'desc' }, take: 10, select: { id: true, title: true, slug: true, views: true, clicks: true, thumbnailUrl: true, category: { select: { name: true } } } }),
+    prisma.post.findMany({ where: { status: 'PUBLISHED' }, orderBy: { views: 'desc' }, take: 10, select: { id: true, title: true, slug: true, shortId: true, views: true, clicks: true, thumbnailUrl: true, category: { select: { name: true } } } }),
   ]);
 
   const stats = [

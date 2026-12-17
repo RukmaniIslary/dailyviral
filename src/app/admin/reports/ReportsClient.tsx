@@ -6,7 +6,7 @@ import { formatDate } from '@/lib/utils/date';
 
 interface Report {
   id: string; reason: string; description: string | null; status: string; createdAt: string;
-  post: { title: string; slug: string; thumbnailUrl: string };
+  post: { title: string; slug: string; shortId: string; thumbnailUrl: string };
 }
 
 const STATUS_STYLE: Record<string, { bg: string; color: string }> = {

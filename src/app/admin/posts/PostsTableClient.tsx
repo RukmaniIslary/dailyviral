@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { formatDate } from '@/lib/utils/date';
 
 interface Post {
-  id: string; title: string; slug: string; status: string;
+  id: string; title: string; slug: string; shortId: string; status: string;
   views: number; clicks: number; isFeatured: boolean;
   createdAt: string; thumbnailUrl: string;
   category: { name: string };

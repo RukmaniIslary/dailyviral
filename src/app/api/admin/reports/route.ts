@@ -20,7 +20,7 @@ export async function GET(req: NextRequest) {
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
       include: {
-        post: { select: { title: true, slug: true, thumbnailUrl: true } },
+        post: { select: { title: true, slug: true, shortId: true, thumbnailUrl: true } },
       },
     }),
     prisma.report.count({ where }),
