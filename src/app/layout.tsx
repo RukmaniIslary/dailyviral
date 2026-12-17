@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   },
   description:
     'MMSVault – the premier 18+ adult media directory. Browse trending and latest viral content. Adults only.',
-  robots: { index: false, follow: false },
+  robots: { index: true, follow: true },
   openGraph: {
     type: 'website',
     siteName: 'MMSVault',
