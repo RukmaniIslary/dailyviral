@@ -10,6 +10,7 @@ interface Post {
   id: string;
   title: string;
   slug: string;
+  shortId: string;
   description: string | null;
   thumbnailUrl: string;
   externalUrl: string;
@@ -102,11 +103,14 @@ function getEmbedUrl(url: string): string | null {
   }
 }
 
-function ShareButtons({ url }: { url: string }) {
+function ShareButtons({ url, shortId }: { url: string; shortId: string }) {
   const [copied, setCopied] = useState(false);
 
   function copyLink() {
-    navigator.clipboard.writeText(url).then(() => {
+    // Build short URL from current origin + /p/shortId
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    const shortUrl = `${origin}/p/${shortId}`;
+    navigator.clipboard.writeText(shortUrl).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     });
@@ -333,7 +337,7 @@ export default function PostPageClient({ post, related }: { post: Post; related:
               )}
 
               {/* Share buttons */}
-              {pageUrl && <ShareButtons url={pageUrl} />}
+              {pageUrl && <ShareButtons url={pageUrl} shortId={post.shortId} />}
 
               {/* Bottom action bar */}
               <div style={{ display: 'flex', gap: 10, paddingTop: 20, marginTop: 20, borderTop: '1px solid #f0f0f0', flexWrap: 'wrap' }}>

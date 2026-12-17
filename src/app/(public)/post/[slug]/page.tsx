@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = await prisma.post.findUnique({
     where: { slug, status: 'PUBLISHED' },
-    select: { title: true, description: true, thumbnailUrl: true },
+    select: { title: true, description: true, thumbnailUrl: true, slug: true },
   });
 
   if (!post) return { title: 'Post Not Found' };
