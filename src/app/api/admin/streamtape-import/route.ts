@@ -52,22 +52,10 @@ function isStreamtapeHost(url: string): boolean {
   } catch { return false; }
 }
 
-// Streamtape thumbnail — fetch from embed page og:image
-async function fetchSTThumbnail(fileId: string): Promise<string> {
-  try {
-    const res = await fetch(`https://streamtape.com/e/${fileId}`, {
-      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36' },
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!res.ok) return '';
-    const html = await res.text();
-    const match =
-      html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i) ||
-      html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
-    return match?.[1]?.trim() || '';
-  } catch {
-    return '';
-  }
+// Streamtape does not expose thumbnails via API or public CDN.
+// We use a branded placeholder — user can edit from admin panel after import.
+function getPlaceholderThumbnail(): string {
+  return 'https://placehold.co/640x360/1a1a2e/8B5CF6?text=Streamtape+Video';
 }
 
 // Fetch file info from Streamtape API + thumbnail from embed page
@@ -88,16 +76,12 @@ async function fetchSTFileInfo(fileId: string): Promise<{ title: string; thumbna
   if ((info as { status?: number }).status === 404) throw new Error('File not found or deleted');
 
   const rawName = (info as { name?: string }).name || '';
-  // Strip file extension and convert hyphens/underscores to spaces for display
   const title = rawName
     .replace(/\.[^.]+$/, '')
     .replace(/[-_]+/g, ' ')
     .trim() || 'Untitled Video';
 
-  // Fetch thumbnail from embed page
-  const thumbnail = await fetchSTThumbnail(fileId);
-  if (!thumbnail) throw new Error('Could not fetch thumbnail from Streamtape embed page');
-
+  const thumbnail = getPlaceholderThumbnail();
   return { title, thumbnail, url };
 }
 
@@ -143,7 +127,7 @@ export async function POST(req: NextRequest) {
         .replace(/\.[^.]+$/, '')
         .replace(/[-_]+/g, ' ')
         .trim();
-      const thumbnail = await fetchSTThumbnail(fileId);
+      const thumbnail = getPlaceholderThumbnail();
       const url = `https://streamtape.com/v/${fileId}`;
 
       try {
