@@ -40,13 +40,22 @@ function getEmbedUrl(url: string): string | null {
     const u = new URL(url);
     const host = u.hostname.replace('www.', '');
 
-    // LuluStream: luluvdo.com/e/xxxx or lulustream.com/e/xxxx or lplaygo.com/e/xxxx
-    if (host === 'luluvdo.com' || host === 'lulustream.com' || host === 'lplaygo.com') {
-      // already an embed link
+    // LuluStream family — luluvdo.com, lulustream.com, lplaygo.com, or any new domain
+    // Detect by trying /e/ path pattern — works for any LuluStream-based host
+    if (
+      host.includes('luluvdo') || host.includes('lulustream') ||
+      host.includes('lplaygo') || host.includes('lulu')
+    ) {
       if (u.pathname.startsWith('/e/')) return url;
-      // convert watch link to embed
       const id = u.pathname.split('/').filter(Boolean).pop();
       if (id) return `https://${host}/e/${id}`;
+    }
+
+    // Generic fallback: if the URL path has a single segment (file ID style),
+    // try wrapping it in /e/ — works for most LuluStream clones
+    const pathParts = u.pathname.split('/').filter(Boolean);
+    if (pathParts.length === 1 && /^[a-z0-9]{8,}$/i.test(pathParts[0])) {
+      return `https://${host}/e/${pathParts[0]}`;
     }
 
     // Streamtape: streamtape.com/v/xxxx → streamtape.com/e/xxxx

@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 
 interface Category { id: string; name: string; }
 interface ImportResult { url: string; success: boolean; title?: string; error?: string; }
-interface ApiStatus { configured: boolean; valid?: boolean; error?: string; email?: string; filesTotal?: number; }
+interface ApiStatus { configured: boolean; valid?: boolean; error?: string; email?: string; filesTotal?: number; host?: string; }
 
 export default function LuluImportClient({ categories }: { categories: Category[] }) {
   const router = useRouter();
@@ -29,12 +29,8 @@ export default function LuluImportClient({ categories }: { categories: Category[
   }, []);
 
   const urls = urlText.split(/[\n,]+/).map(u => u.trim()).filter(Boolean);
-  const validUrls = urls.filter(u => {
-    try {
-      const h = new URL(u).hostname.replace('www.', '');
-      return h.includes('luluvdo') || h.includes('lulustream') || h.includes('lplaygo');
-    } catch { return false; }
-  });
+  // Accept any valid URL — domain detection happens server-side
+  const validUrls = urls.filter(u => { try { new URL(u); return true; } catch { return false; } });
   const invalidUrls = urls.filter(u => !validUrls.includes(u));
 
   async function runImport(body: object, isAll = false) {
@@ -139,7 +135,7 @@ export default function LuluImportClient({ categories }: { categories: Category[
           {apiChecking && <div style={{ fontSize: 14, color: '#888' }}>Checking API connection…</div>}
           {!apiChecking && apiOk && (
             <>
-              <div style={{ fontSize: 14, fontWeight: 700, color: '#059669' }}>Connected to lplaygo.com</div>
+              <div style={{ fontSize: 14, fontWeight: 700, color: '#059669' }}>Connected to LuluStream {apiStatus?.host ? `(${apiStatus.host})` : ''}</div>
               <div style={{ fontSize: 12, color: '#666', marginTop: 2 }}>
                 {apiStatus?.email && <span>{apiStatus.email}</span>}
                 {apiStatus?.filesTotal !== undefined && <span style={{ marginLeft: 12 }}>📁 {apiStatus.filesTotal?.toLocaleString()} files</span>}
@@ -154,11 +150,11 @@ export default function LuluImportClient({ categories }: { categories: Category[
               <div style={{ fontSize: 12, color: '#666', marginTop: 4, lineHeight: 1.6 }}>
                 {apiStatus?.configured
                   ? `Error: ${apiStatus.error}`
-                  : 'Add your lplaygo.com API key to Vercel:'
+                  : 'Add your LuluStream API key to Vercel:'
                 }
                 {!apiStatus?.configured && (
                   <ol style={{ margin: '6px 0 0', paddingLeft: 18, fontSize: 12, color: '#555' }}>
-                    <li>Go to <strong>lplaygo.com → Account → API</strong> and copy your key</li>
+                    <li>Go to your LuluStream account → <strong>Account → API</strong> and copy your key</li>
                     <li>Open <strong>Vercel → Your Project → Settings → Environment Variables</strong></li>
                     <li>Add: <code style={{ background: '#f0f0f0', padding: '1px 6px', borderRadius: 4 }}>LPLAYGO_API_KEY</code> = your key</li>
                     <li>Redeploy the project</li>
@@ -177,7 +173,7 @@ export default function LuluImportClient({ categories }: { categories: Category[
             <div>
               <div style={{ fontSize: 15, fontWeight: 800, color: '#6D28D9', marginBottom: 3 }}>⚡ Import All Videos</div>
               <div style={{ fontSize: 13, color: '#666' }}>
-                Automatically imports every video from your lplaygo.com account.
+                Automatically imports every video from your LuluStream account.
                 {apiStatus?.filesTotal ? ` (${apiStatus.filesTotal?.toLocaleString()} files found)` : ''}
               </div>
             </div>
@@ -221,7 +217,7 @@ export default function LuluImportClient({ categories }: { categories: Category[
           <textarea
             value={urlText}
             onChange={e => setUrlText(e.target.value)}
-            placeholder={`https://lplaygo.com/vqel4rkm0a89\nhttps://luluvdo.com/v/abc123\nhttps://lplaygo.com/xyz456`}
+            placeholder={`https://newdomain.com/abc123\nhttps://luluvdo.com/v/def456\nhttps://lplaygo.com/xyz789`}
             rows={8}
             style={{
               width: '100%', padding: '12px 14px', borderRadius: 10,
@@ -234,7 +230,7 @@ export default function LuluImportClient({ categories }: { categories: Category[
           />
           {invalidUrls.length > 0 && (
             <div style={{ marginTop: 6, fontSize: 12, color: '#f59e0b', fontWeight: 600 }}>
-              ⚠ Not lplaygo/luluvdo URLs (will be skipped): {invalidUrls.slice(0, 3).join(', ')}{invalidUrls.length > 3 ? ` +${invalidUrls.length - 3} more` : ''}
+              ⚠ Invalid URLs (skipped): {invalidUrls.slice(0, 3).join(', ')}{invalidUrls.length > 3 ? ` +${invalidUrls.length - 3} more` : ''}
             </div>
           )}
         </div>
@@ -290,7 +286,7 @@ export default function LuluImportClient({ categories }: { categories: Category[
 
         {(loading || importAllLoading) && (
           <p style={{ textAlign: 'center', fontSize: 12, color: '#888', marginTop: 10 }}>
-            Fetching video info from lplaygo.com API… please wait.
+            Fetching video info from LuluStream API… please wait.
           </p>
         )}
       </div>

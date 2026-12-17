@@ -3,7 +3,14 @@ import { prisma } from '@/lib/db/prisma';
 import { getSessionFromRequest } from '@/lib/auth/session';
 
 const LPLAYGO_API_KEY = process.env.LPLAYGO_API_KEY || '';
-const LPLAYGO_API = 'https://lplaygo.com/api';
+
+// Known LuluStream API domains — used as fallback for Import All
+// The URL-based import detects the domain automatically from the pasted URL
+const LULU_DEFAULT_API_HOST = process.env.LULU_API_HOST || 'lplaygo.com';
+
+function getLuluApiBase(host: string) {
+  return `https://${host}/api`;
+}
 
 function generateSlug(title: string) {
   return (
@@ -27,10 +34,20 @@ function extractFileCode(raw: string): string {
   }
 }
 
-function isLuluHost(url: string): boolean {
+// Extract host from URL, fallback to default
+function extractHost(url: string): string {
   try {
-    const h = new URL(url).hostname.replace('www.', '');
-    return h.includes('luluvdo') || h.includes('lulustream') || h.includes('lplaygo');
+    return new URL(url).hostname.replace('www.', '');
+  } catch {
+    return LULU_DEFAULT_API_HOST;
+  }
+}
+
+// No domain whitelist — accept any host that responds to the LuluStream API
+function isLuluUrl(url: string): boolean {
+  try {
+    new URL(url);
+    return true; // accept anything, API call will fail if not LuluStream
   } catch { return false; }
 }
 
@@ -39,9 +56,10 @@ function cleanTitle(t: string) {
     .replace(/&#40;/g, '(').replace(/&#41;/g, ')').replace(/&amp;/g, '&').trim();
 }
 
-// Fetch single file info (used for URL-based import)
-async function fetchFileInfo(fileCode: string): Promise<{ title: string; thumbnail: string; url: string }> {
-  const res = await fetch(`${LPLAYGO_API}/file/info?file_code=${fileCode}&key=${LPLAYGO_API_KEY}`, {
+// Fetch single file info using the domain from the URL itself
+async function fetchFileInfo(fileCode: string, host: string): Promise<{ title: string; thumbnail: string; url: string }> {
+  const apiBase = getLuluApiBase(host);
+  const res = await fetch(`${apiBase}/file/info?file_code=${fileCode}&key=${LPLAYGO_API_KEY}`, {
     signal: AbortSignal.timeout(10000),
   });
   if (!res.ok) throw new Error(`API HTTP ${res.status}`);
@@ -52,7 +70,7 @@ async function fetchFileInfo(fileCode: string): Promise<{ title: string; thumbna
   const title = cleanTitle(info.file_title || info.title || info.name || '');
   const thumbnail = info.player_img || info.single_img || info.splash_img || info.thumbnail || '';
   if (!thumbnail) throw new Error('No thumbnail in API response');
-  return { title, thumbnail, url: `https://lplaygo.com/${fileCode}` };
+  return { title, thumbnail, url: `https://${host}/${fileCode}` };
 }
 
 // ── POST ──
@@ -71,12 +89,13 @@ export async function POST(req: NextRequest) {
 
   // ── MODE 1: Import All ──
   if (body.importAll) {
+    const apiBase = getLuluApiBase(LULU_DEFAULT_API_HOST);
     const allFiles: FileEntry[] = [];
     let page = 1;
     let hasMore = true;
 
     while (hasMore && allFiles.length < 500) {
-      const res = await fetch(`${LPLAYGO_API}/file/list?key=${LPLAYGO_API_KEY}&per_page=50&page=${page}`, {
+      const res = await fetch(`${apiBase}/file/list?key=${LPLAYGO_API_KEY}&per_page=50&page=${page}`, {
         signal: AbortSignal.timeout(15000),
       });
       if (!res.ok) break;
@@ -109,17 +128,21 @@ export async function POST(req: NextRequest) {
       }
     }
   } else {
-    // ── MODE 2: URL list ──
+    // ── MODE 2: URL list — detect host from each URL ──
     const urls: string[] = body.urls || [];
     if (!urls.length) return NextResponse.json({ error: 'No URLs provided' }, { status: 400 });
     if (urls.length > 100) return NextResponse.json({ error: 'Max 100 URLs at once' }, { status: 400 });
 
-    const codes = urls.filter(u => isLuluHost(u.trim())).map(u => extractFileCode(u.trim())).filter(Boolean);
-    if (!codes.length) return NextResponse.json({ error: 'No valid lplaygo/luluvdo URLs found' }, { status: 400 });
+    const entries = urls
+      .filter(u => isLuluUrl(u.trim()))
+      .map(u => ({ code: extractFileCode(u.trim()), host: extractHost(u.trim()) }))
+      .filter(e => e.code);
 
-    for (const code of codes) {
+    if (!entries.length) return NextResponse.json({ error: 'No valid URLs found' }, { status: 400 });
+
+    for (const { code, host } of entries) {
       try {
-        const { title, thumbnail, url } = await fetchFileInfo(code);
+        const { title, thumbnail, url } = await fetchFileInfo(code, host);
         const existing = await prisma.post.findFirst({ where: { externalUrl: url } });
         if (existing) { results.push({ url, success: false, title, error: 'Already imported' }); continue; }
         const slug = await uniqueSlug(generateSlug(title));
@@ -128,7 +151,7 @@ export async function POST(req: NextRequest) {
         });
         results.push({ url, success: true, title });
       } catch (err: unknown) {
-        results.push({ url: `lplaygo.com/${code}`, success: false, error: err instanceof Error ? err.message : 'Unknown error' });
+        results.push({ url: `${host}/${code}`, success: false, error: err instanceof Error ? err.message : 'Unknown error' });
       }
     }
   }
@@ -149,17 +172,17 @@ export async function GET(req: NextRequest) {
   if (!LPLAYGO_API_KEY) return NextResponse.json({ configured: false, error: 'LPLAYGO_API_KEY not set' });
 
   try {
-    const res = await fetch(`${LPLAYGO_API}/account/info?key=${LPLAYGO_API_KEY}`, { signal: AbortSignal.timeout(8000) });
+    const apiBase = getLuluApiBase(LULU_DEFAULT_API_HOST);
+    const res = await fetch(`${apiBase}/account/info?key=${LPLAYGO_API_KEY}`, { signal: AbortSignal.timeout(8000) });
     const data = await res.json();
     if (data.status !== 200) return NextResponse.json({ configured: true, valid: false, error: data.msg });
 
-    // Also get file count
-    const listRes = await fetch(`${LPLAYGO_API}/file/list?key=${LPLAYGO_API_KEY}&per_page=1&page=1`, { signal: AbortSignal.timeout(8000) });
+    const listRes = await fetch(`${apiBase}/file/list?key=${LPLAYGO_API_KEY}&per_page=1&page=1`, { signal: AbortSignal.timeout(8000) });
     const listData = await listRes.json();
     const filesTotal = listData.result?.results_total || 0;
 
-    return NextResponse.json({ configured: true, valid: true, email: data.result?.email, filesTotal });
+    return NextResponse.json({ configured: true, valid: true, email: data.result?.email, filesTotal, host: LULU_DEFAULT_API_HOST });
   } catch {
-    return NextResponse.json({ configured: true, valid: false, error: 'Could not reach lplaygo.com API' });
+    return NextResponse.json({ configured: true, valid: false, error: 'Could not reach LuluStream API' });
   }
 }
