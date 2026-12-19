@@ -12,6 +12,7 @@ export default function LuluImportClient({ categories }: { categories: Category[
   const [urlText, setUrlText] = useState('');
   const [categoryId, setCategoryId] = useState('');
   const [status, setStatus] = useState<'PUBLISHED' | 'DRAFT'>('PUBLISHED');
+  const [showOnHome, setShowOnHome] = useState(true);
   const [loading, setLoading] = useState(false);
   const [importAllLoading, setImportAllLoading] = useState(false);
   const [results, setResults] = useState<ImportResult[]>([]);
@@ -42,7 +43,7 @@ export default function LuluImportClient({ categories }: { categories: Category[
     const res = await fetch('/api/admin/lulu-import', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...body, categoryId, status }),
+      body: JSON.stringify({ ...body, categoryId, status, showOnHome }),
     });
     const data = await res.json();
 
@@ -236,7 +237,7 @@ export default function LuluImportClient({ categories }: { categories: Category[
         </div>
 
         {/* Category + status */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 20 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
           <div>
             <label style={{ fontSize: 12, fontWeight: 700, color: '#555', display: 'block', marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.8 }}>Category *</label>
             <select value={categoryId} onChange={e => setCategoryId(e.target.value)}
@@ -262,6 +263,19 @@ export default function LuluImportClient({ categories }: { categories: Category[
                 </button>
               ))}
             </div>
+          </div>
+        </div>
+
+        {/* Show on Home toggle */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20, padding: '12px 14px', background: '#f9f9f9', borderRadius: 10, border: '1.5px solid #e8e8e8' }}>
+          <div
+            onClick={() => setShowOnHome(!showOnHome)}
+            style={{ width: 44, height: 24, borderRadius: 12, background: showOnHome ? '#00aff0' : '#e0e0e0', position: 'relative', transition: 'background .2s', cursor: 'pointer', flexShrink: 0 }}>
+            <div style={{ position: 'absolute', top: 3, left: showOnHome ? 23 : 3, width: 18, height: 18, borderRadius: '50%', background: '#fff', transition: 'left .2s', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }} />
+          </div>
+          <div>
+            <div style={{ fontSize: 13, fontWeight: 700, color: '#333' }}>Show on Homepage</div>
+            <div style={{ fontSize: 11, color: '#aaa' }}>Uncheck to hide all imported posts from Latest &amp; Home sections</div>
           </div>
         </div>
 

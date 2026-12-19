@@ -83,6 +83,7 @@ export async function POST(req: NextRequest) {
   const body = await req.json();
   const { categoryId, status } = body;
   if (!categoryId) return NextResponse.json({ error: 'Category is required' }, { status: 400 });
+  const showOnHome = body.showOnHome !== false;
 
   type FileEntry = { file_code: string; title: string; thumbnail: string; link: string };
   type Result = { url: string; success: boolean; title?: string; error?: string };
@@ -121,7 +122,7 @@ export async function POST(req: NextRequest) {
         if (existing) { results.push({ url, success: false, title, error: 'Already imported' }); continue; }
         const slug = await uniqueSlug(generateSlug(title));
         await prisma.post.create({
-          data: { title, slug, shortId: generateShortId(), thumbnailUrl: thumbnail, externalUrl: url, categoryId, isFeatured: false, status: status || 'PUBLISHED', publishedAt: (status || 'PUBLISHED') === 'PUBLISHED' ? new Date() : null, description: null },
+          data: { title, slug, shortId: generateShortId(), thumbnailUrl: thumbnail, externalUrl: url, categoryId, isFeatured: false, showOnHome, status: status || 'PUBLISHED', publishedAt: (status || 'PUBLISHED') === 'PUBLISHED' ? new Date() : null, description: null },
         });
         results.push({ url, success: true, title });
       } catch (err: unknown) {
@@ -148,7 +149,7 @@ export async function POST(req: NextRequest) {
         if (existing) { results.push({ url, success: false, title, error: 'Already imported' }); continue; }
         const slug = await uniqueSlug(generateSlug(title));
         await prisma.post.create({
-          data: { title, slug, shortId: generateShortId(), thumbnailUrl: thumbnail, externalUrl: url, categoryId, isFeatured: false, status: status || 'PUBLISHED', publishedAt: (status || 'PUBLISHED') === 'PUBLISHED' ? new Date() : null, description: null },
+          data: { title, slug, shortId: generateShortId(), thumbnailUrl: thumbnail, externalUrl: url, categoryId, isFeatured: false, showOnHome, status: status || 'PUBLISHED', publishedAt: (status || 'PUBLISHED') === 'PUBLISHED' ? new Date() : null, description: null },
         });
         results.push({ url, success: true, title });
       } catch (err: unknown) {
