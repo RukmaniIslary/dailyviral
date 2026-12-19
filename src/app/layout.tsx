@@ -30,9 +30,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           async
           src="https://www.googletagmanager.com/gtm.js?id=GTM-NPR9Z46W"
         />
+        {/* Google Analytics 4 */}
+        <script
+          async
+          src="https://www.googletagmanager.com/gtag/js?id=G-WJCMM233DD"
+        />
         <script
           dangerouslySetInnerHTML={{
-            __html: `window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());`,
+            __html: `window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());gtag('config', 'G-WJCMM233DD');`,
           }}
         />
       </head>
