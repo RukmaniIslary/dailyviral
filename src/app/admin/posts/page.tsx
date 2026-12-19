@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { Suspense } from 'react';
 import { getSession } from '@/lib/auth/session';
 import { prisma } from '@/lib/db/prisma';
 import AdminSidebar from '@/components/admin/AdminSidebar';
@@ -31,7 +32,9 @@ export default async function AdminPostsPage({ searchParams }: Props) {
     <div style={{ background: '#f8f9fa', minHeight: '100vh' }}>
       <AdminSidebar />
       <main style={{ marginLeft: 220, padding: '32px 28px' }} className="admin-main">
-        <PostsTableClient initialPosts={JSON.parse(JSON.stringify(posts))} total={total} page={page} pageSize={PAGE_SIZE} categories={categories} />
+        <Suspense fallback={null}>
+          <PostsTableClient initialPosts={JSON.parse(JSON.stringify(posts))} total={total} page={page} pageSize={PAGE_SIZE} categories={categories} />
+        </Suspense>
       </main>
       <style>{`@media (max-width: 768px) { .admin-main { margin-left: 0 !important; padding-top: 72px !important; } }`}</style>
     </div>
