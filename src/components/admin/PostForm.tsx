@@ -8,7 +8,7 @@ interface Category { id: string; name: string; }
 interface PostData {
   id: string; title: string; slug: string; description: string | null;
   thumbnailUrl: string; externalUrl: string; categoryId: string;
-  isFeatured: boolean; status: string;
+  isFeatured: boolean; showOnHome: boolean; status: string;
   tags: Array<{ tag: { name: string } }>;
 }
 
@@ -39,6 +39,7 @@ export default function PostForm({ categories, post }: { categories: Category[];
   const [categoryId, setCategoryId] = useState(post?.categoryId || '');
   const [tagsInput, setTagsInput] = useState(post?.tags.map(t => t.tag.name).join(', ') || '');
   const [isFeatured, setIsFeatured] = useState(post?.isFeatured || false);
+  const [showOnHome, setShowOnHome] = useState(post ? post.showOnHome : true);
   const [status, setStatus] = useState<'DRAFT' | 'PUBLISHED'>((post?.status as 'DRAFT' | 'PUBLISHED') || 'DRAFT');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -57,7 +58,7 @@ export default function PostForm({ categories, post }: { categories: Category[];
   async function handleSubmit(submitStatus: 'DRAFT' | 'PUBLISHED') {
     setError(''); setSuccess(''); setLoading(true);
     const tags = tagsInput.split(',').map(t => t.trim()).filter(Boolean);
-    const payload = { title, slug, description, thumbnailUrl, externalUrl, categoryId, tags, isFeatured, status: submitStatus };
+    const payload = { title, slug, description, thumbnailUrl, externalUrl, categoryId, tags, isFeatured, showOnHome, status: submitStatus };
     try {
       const url = isEdit ? `/api/admin/posts/${post!.id}` : '/api/admin/posts';
       const res = await fetch(url, { method: isEdit ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
@@ -181,13 +182,24 @@ export default function PostForm({ categories, post }: { categories: Category[];
           {/* Options */}
           <div style={{ background: '#fff', border: '1.5px solid #e8e8e8', borderRadius: 12, padding: 20 }}>
             <p style={{ fontSize: 13, fontWeight: 700, color: '#333', marginBottom: 14 }}>Options</p>
-            <label style={{ display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer', marginBottom: 14 }}>
               <div
                 onClick={() => setIsFeatured(!isFeatured)}
                 style={{ width: 44, height: 24, borderRadius: 12, background: isFeatured ? '#00aff0' : '#e0e0e0', position: 'relative', transition: 'background .2s', cursor: 'pointer', flexShrink: 0 }}>
                 <div style={{ position: 'absolute', top: 3, left: isFeatured ? 23 : 3, width: 18, height: 18, borderRadius: '50%', background: '#fff', transition: 'left .2s', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }} />
               </div>
               <span style={{ fontSize: 14, color: '#333', fontWeight: 500 }}>Featured Post</span>
+            </label>
+            <label style={{ display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}>
+              <div
+                onClick={() => setShowOnHome(!showOnHome)}
+                style={{ width: 44, height: 24, borderRadius: 12, background: showOnHome ? '#00aff0' : '#e0e0e0', position: 'relative', transition: 'background .2s', cursor: 'pointer', flexShrink: 0 }}>
+                <div style={{ position: 'absolute', top: 3, left: showOnHome ? 23 : 3, width: 18, height: 18, borderRadius: '50%', background: '#fff', transition: 'left .2s', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }} />
+              </div>
+              <div>
+                <span style={{ fontSize: 14, color: '#333', fontWeight: 500 }}>Show on Homepage</span>
+                <p style={{ fontSize: 11, color: '#aaa', margin: 0 }}>Uncheck to hide from Latest & Home sections</p>
+              </div>
             </label>
           </div>
 

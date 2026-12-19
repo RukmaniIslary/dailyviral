@@ -106,6 +106,7 @@ export async function POST(req: NextRequest) {
       externalUrl: data.externalUrl,
       categoryId: data.categoryId,
       isFeatured: data.isFeatured || false,
+      showOnHome: data.showOnHome !== false,
       status: data.status || 'DRAFT',
       publishedAt: data.status === 'PUBLISHED' ? new Date() : null,
       tags: {

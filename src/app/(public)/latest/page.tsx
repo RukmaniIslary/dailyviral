@@ -12,7 +12,7 @@ export default async function LatestPage({ searchParams }: Props) {
   const { page: p, featured: f } = await searchParams;
   const page = Math.max(1, parseInt(p || '1'));
   const featured = f === 'true';
-  const where = { status: 'PUBLISHED' as const, ...(featured ? { isFeatured: true } : {}) };
+  const where = { status: 'PUBLISHED' as const, showOnHome: true, ...(featured ? { isFeatured: true } : {}) };
 
   const [posts, total] = await Promise.all([
     prisma.post.findMany({ where, orderBy: { publishedAt: 'desc' }, skip: (page - 1) * PAGE_SIZE, take: PAGE_SIZE, include: { category: { select: { name: true, slug: true } } } }),

@@ -44,6 +44,7 @@ export const postSchema = z.object({
   categoryId: z.string().min(1, 'Category is required'),
   tags: z.array(z.string()).optional().default([]),
   isFeatured: z.boolean().optional().default(false),
+  showOnHome: z.boolean().optional().default(true),
   status: z.enum(['DRAFT', 'PUBLISHED']).optional().default('DRAFT'),
 });
 

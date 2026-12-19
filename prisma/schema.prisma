@@ -53,6 +53,7 @@ model Post {
   views       Int        @default(0)
   clicks      Int        @default(0)
   isFeatured  Boolean    @default(false)
+  showOnHome  Boolean    @default(true)
   status      PostStatus @default(DRAFT)
   publishedAt DateTime?
   createdAt   DateTime   @default(now())

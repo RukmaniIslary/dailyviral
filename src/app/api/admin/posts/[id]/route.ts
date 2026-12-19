@@ -86,6 +86,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       externalUrl: data.externalUrl,
       categoryId: data.categoryId,
       isFeatured: data.isFeatured || false,
+      showOnHome: data.showOnHome !== false,
       status: data.status || 'DRAFT',
       publishedAt,
       tags: {
