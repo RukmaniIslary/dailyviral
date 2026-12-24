@@ -69,7 +69,7 @@ export default async function HomePage() {
             <span style={{ color: '#fff' }}>Vault</span>
           </h1>
           <p style={{ fontSize: 16, color: '#94a3b8', maxWidth: 480, margin: '0 auto 32px', lineHeight: 1.7 }}>
-            Discover the hottest trending viral content. Updated daily.
+            Fresh Viral MMS Videos Every Day. 100% Free.
           </p>
           <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 36 }}>
             <Link href="/trending" className="btn-primary">View Trending</Link>
