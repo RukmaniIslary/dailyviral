@@ -11,7 +11,7 @@ const DEFAULTS: Record<string, string> = {
   dmca_email: 'dmca@mmsvault.com',
   posts_per_page: '24',
   hero_title: 'MMSVault',
-  hero_subtitle: 'Fresh Viral MMS Videos Every Day.',
+  hero_subtitle: 'Your Daily Dose of Viral Desi MMS.',
   maintenance_mode: 'false',
 };
 
