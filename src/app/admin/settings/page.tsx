@@ -9,7 +9,7 @@ export default async function AdminSettingsPage() {
   return (
     <div style={{ background: '#f7f7f7', minHeight: '100vh' }}>
       <AdminSidebar />
-      <main style={{ marginLeft: 220, padding: '32px 28px' }} className="admin-main">
+      <main style={{ marginLeft: 220, padding: '36px 32px' }} className="admin-main">
         <div style={{ marginBottom: 28 }}>
           <h1 style={{ fontSize: 24, fontWeight: 800, color: '#111', marginBottom: 2 }}>Settings</h1>
           <p style={{ fontSize: 13, color: '#999' }}>Signed in as {session.email}</p>
@@ -45,7 +45,7 @@ export default async function AdminSettingsPage() {
           </div>
         </div>
       </main>
-      <style>{`@media (max-width: 768px) { .admin-main { margin-left: 0 !important; padding-top: 72px !important; } }`}</style>
+      <style>{`@media (max-width: 768px) { .admin-main { margin-left: 0 !important; padding-top: 70px !important; } }`}</style>
     </div>
   );
 }

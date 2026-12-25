@@ -30,9 +30,9 @@ export default async function AdminAnalyticsPage() {
   ];
 
   return (
-    <div style={{ background: '#f8f9fa', minHeight: '100vh' }}>
+    <div style={{ background: '#f4f6f9', minHeight: '100vh' }}>
       <AdminSidebar />
-      <main style={{ marginLeft: 220, padding: '32px 28px' }} className="admin-main">
+      <main style={{ marginLeft: 220, padding: '36px 32px' }} className="admin-main">
         <h1 style={{ fontSize: 24, fontWeight: 800, color: '#1a1a2e', marginBottom: 28 }}>Analytics</h1>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 16, marginBottom: 32 }}>
@@ -73,7 +73,7 @@ export default async function AdminAnalyticsPage() {
           ))}
         </div>
       </main>
-      <style>{`@media (max-width: 768px) { .admin-main { margin-left: 0 !important; padding-top: 72px !important; } }`}</style>
+      <style>{`@media (max-width: 768px) { .admin-main { margin-left: 0 !important; padding-top: 70px !important; } }`}</style>
     </div>
   );
 }

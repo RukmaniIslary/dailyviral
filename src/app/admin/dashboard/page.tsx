@@ -20,9 +20,9 @@ export default async function DashboardPage() {
   ]);
 
   return (
-    <div style={{ background: '#f8f9fa', minHeight: '100vh' }}>
+    <div style={{ background: '#f4f6f9', minHeight: '100vh' }}>
       <AdminSidebar />
-      <main style={{ marginLeft: 220, padding: '32px 28px', minHeight: '100vh' }} className="admin-main">
+      <main style={{ marginLeft: 220, padding: '36px 32px', minHeight: '100vh' }} className="admin-main">
         <DashboardClient
           email={session.email}
           stats={{ totalPublished, totalDrafts, totalCategories, totalViews: viewsAgg._sum.views || 0, totalClicks: clicksAgg._sum.clicks || 0, pendingReports }}
@@ -32,7 +32,7 @@ export default async function DashboardPage() {
       </main>
       <style>{`
         @media (max-width: 768px) {
-          .admin-main { margin-left: 0 !important; padding-top: 72px !important; }
+          .admin-main { margin-left: 0 !important; padding-top: 70px !important; }
         }
       `}</style>
     </div>

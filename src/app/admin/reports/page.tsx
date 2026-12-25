@@ -23,12 +23,12 @@ export default async function AdminReportsPage({ searchParams }: Props) {
   ]);
 
   return (
-    <div style={{ background: '#f8f9fa', minHeight: '100vh' }}>
+    <div style={{ background: '#f4f6f9', minHeight: '100vh' }}>
       <AdminSidebar />
-      <main style={{ marginLeft: 220, padding: '32px 28px' }} className="admin-main">
+      <main style={{ marginLeft: 220, padding: '36px 32px' }} className="admin-main">
         <ReportsClient initialReports={JSON.parse(JSON.stringify(reports))} total={total} page={page} pageSize={PAGE_SIZE} />
       </main>
-      <style>{`@media (max-width: 768px) { .admin-main { margin-left: 0 !important; padding-top: 72px !important; } }`}</style>
+      <style>{`@media (max-width: 768px) { .admin-main { margin-left: 0 !important; padding-top: 70px !important; } }`}</style>
     </div>
   );
 }
